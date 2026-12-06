@@ -1228,7 +1228,7 @@ async def _player_game_log(pid: str, name: str, season: str) -> tuple[str, dict]
     extra_idx = [(key, _idx(col, None)) for col, key in extra_cols]
 
     game_list = []
-    for g in games[:10]:
+    for g in games:
         game = {
             "date": safe_get(g, _idx("GAME_DATE", 2)),
             "matchup": safe_get(g, _idx("MATCHUP", 3)),
@@ -1242,7 +1242,7 @@ async def _player_game_log(pid: str, name: str, season: str) -> tuple[str, dict]
             if i is not None:
                 game[key] = safe_get(g, i)
         game_list.append(game)
-    text = f"{name} last {min(len(games), 10)} games ({season}): avg {sum(_safe_float(g.get('pts')) for g in game_list) / len(game_list):.1f} PPG"
+    text = f"{name} {len(game_list)} games ({season}): avg {sum(_safe_float(g.get('pts')) for g in game_list) / len(game_list):.1f} PPG"
     return text, {"player_id": int(pid), "name": name, "season": season, "stat_type": "game_log", "total_games": len(games), "games": game_list}
 
 

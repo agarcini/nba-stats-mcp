@@ -57,6 +57,19 @@ class TestGameLogFields:
         assert game["plus_minus"] == 9
 
     @pytest.mark.asyncio
+    async def test_game_log_returns_every_game_in_the_season(self):
+        rows = [GAMELOG_ROW[:2] + [f"00226{i:05d}"] + GAMELOG_ROW[3:] for i in range(19)]
+        data = {"resultSets": [{"headers": GAMELOG_HEADERS, "rowSet": rows}]}
+        with patch("nba_mcp_server.server.fetch_nba_data") as mock_fetch:
+            mock_fetch.return_value = data
+            payload = _as_json(await get_player_stats(player="1630552", stat_type="game_log", season="2026-27"))
+
+        assert payload["data"]["total_games"] == 19
+        assert len(payload["data"]["games"]) == 19
+        assert payload["data"]["games"][-1]["game_id"] == "0022600018"
+        assert "19 games" in payload["text"]
+
+    @pytest.mark.asyncio
     async def test_game_log_omits_columns_the_api_does_not_send(self):
         headers = ["GAME_DATE", "MATCHUP", "WL", "MIN", "REB", "AST", "PTS"]
         row = ["Dec 04, 2026", "ATL vs. PHI", "W", 34, 9, 6, 23]
